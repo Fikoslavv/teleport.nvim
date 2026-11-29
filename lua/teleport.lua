@@ -15,13 +15,7 @@ local function blink_line(line_num, callback)
     end, interval)
 end
 
--- create highlight group
--- TODO: dynamicaly set colors
-vim.api.nvim_command('highlight CharHighlight guibg=#FFD700 guifg=#000000')
-
 -- available characters for higlights replacement
-local replacement_characters =
-    "weasdzxcrfjklnvgb6yh7um12345890QWEASDZXCRFJKLNVGB6Y7UMH"
 local replacement_char_index = 1
 
 -- get all existing keymaps so we can restore them later
@@ -31,7 +25,7 @@ local all_existing_keymaps = vim.api.nvim_get_keymap("n")
 -- restores the original mappings and clears the used keymaps
 local function restore_mappings()
     -- clear replacement keymaps
-    for char in replacement_characters:gmatch(".") do
+    for char in Teleport.config.labels:gmatch(".") do
         local success = pcall(vim.api.nvim_buf_del_keymap, 0, 'n', char)
         if not success then break end
     end
@@ -50,11 +44,11 @@ end
 -- store every highlighted position with the associated replacement character
 local highlighted_positions = {}
 
--- get a character from the replacement_characters string. Used to replace the highlighted characters so we can jump to them
+-- get a character from the Teleport.config.labels string. Used to replace the highlighted characters so we can jump to them
 local function get_replacement_character()
-    local char = replacement_characters:sub(replacement_char_index,
+    local char = Teleport.config.labels:sub(replacement_char_index,
                                             replacement_char_index)
-    if replacement_char_index > #replacement_characters then
+    if replacement_char_index > #Teleport.config.labels then
         return
     else
         replacement_char_index = replacement_char_index + 1
@@ -157,7 +151,10 @@ end
 -- initialize namespace for highlighting
 Teleport.namespace = vim.api.nvim_create_namespace("highlight_char_namespace")
 
-Teleport.setup = function()
+Teleport.setup = function(config)
+    Teleport.config = vim.tbl_deep_extend('force', vim.deepcopy(Teleport.default_config), config or {})
+    config = Teleport.config
+
     -- command to trigger the function
     vim.api.nvim_create_user_command("Teleport", function(args)
         Teleport.init(args.args)
@@ -166,14 +163,32 @@ Teleport.setup = function()
                                      function() Teleport.reset_state() end,
                                      {nargs = "*"})
 
-    -- set keymaps
-    vim.keymap.set('n', 'qq', function() Teleport.reset_state() end,
-                   {noremap = true})
+    -- create highlight group
+    -- TODO: dynamicaly set colors
+    vim.api.nvim_command('highlight CharHighlight guibg=' .. config.colors.highlights.bg .. ' guifg=' .. config.colors.highlights.fg)
 
-    vim.keymap.set("n", "t", function() Teleport.init('forwards') end,
-                   {noremap = false})
-    vim.keymap.set("n", "T", function() Teleport.init('backwards') end,
-                   {noremap = true})
+    -- set keymaps
+    vim.keymap.set(config.keymap.reset.mode, config.keymap.reset.key, function() Teleport.reset_state() end,
+                   {noremap = true, desc = 'Teleport.nvim: cancel',})
+
+    vim.keymap.set(config.keymap.teleport_forwards.mode, config.keymap.teleport_forwards.key, function() Teleport.init('forwards') end,
+                   {noremap = false, desc = 'Teleport.nvim: teleport forwards',})
+    vim.keymap.set(config.keymap.teleport_backwards.mode, config.keymap.teleport_backwards.key, function() Teleport.init('backwards') end,
+                   {noremap = true, desc = 'Teleport.nvim: teleport backwards',})
 end
+
+Teleport.default_config = {
+    keymap = {
+        teleport_forwards = { key = 't', mode = 'n', },
+        teleport_backwards = { key = 'T', mode = 'n', },
+        reset = { key = 'qq', mode = 'n', },
+    },
+    labels = 'weasdzxcrfjklnvgb6yh7um12345890QWEASDZXCRFJKLNVGB6Y7UMH',
+    colors = {
+        highlights = { fg = '#000000', bg = '#FFD700', },
+    },
+}
+
+Teleport.config = nil
 
 return {setup = Teleport.setup}

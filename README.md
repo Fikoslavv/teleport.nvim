@@ -16,21 +16,37 @@ Same thing could be accomplished backwards by pressing `T{char}`.
 (pressing `qq` will turn the highlights off)
 
 # Usage:
-1. In this v0, you'll just need to install the plugin and then call the setup function. Currently the keymaps are set to `t`, `T` and `qq` by default
+1. In this v0, you'll just need to install the plugin and then call the setup function.
 
 ```lua
 require("teleport"):setup()
-
--- Keymaps --
-vim.keymap.set("n", "t", ":Teleport forwards<cr>", { noremap = true })
-vim.keymap.set("n", "T", ":Teleport backwards<cr>", { noremap = true })
-vim.keymap.set("n", "qq", ":TeleportExit<cr>", { noremap = true })
 ```
+
+# Config
+
+This config will be applied automatically if setup is called with no config or if partial config is supplied.
+
+```lua
+{
+    keymap = {
+        teleport_forwards = { key = 't', mode = 'n', },
+        teleport_backwards = { key = 'T', mode = 'n', },
+        reset = { key = 'qq', mode = 'n', },
+    },
+    labels = 'weasdzxcrfjklnvgb6yh7um12345890QWEASDZXCRFJKLNVGB6Y7UMH',
+    colors = {
+        highlights = { fg = '#000000', bg = '#FFD700', },
+    },
+}
+```
+
+> [!CAUTION]
+> The modes of keymaps are customisable but the support for that has not been added yet and therefore should be left at its default for now!
 
 ---
 
 # Whats next:
-- Support custom mappings
+- Support more than just normal modes in mappings
 - Change highlights colors dynamically
 - Currently there are 55 possible highlights, meaning that jumping to a character that appears more than 55 times will not be possible unless you come closer to it.
   Will work on this to support infinite highlights
