@@ -90,6 +90,8 @@ local function highlight_visible_lines(char, direction)
 
     local lines = vim.api.nvim_buf_get_lines(0, start_line, end_line + 1, false)
     for row, line in ipairs(lines) do
+        if -1 ~= vim.fn.foldclosed(start_line + row - 1) then continue end
+
         local start_pos = 1
         while true do
             local start_idx, end_idx = string.find(line, char, start_pos, true)
