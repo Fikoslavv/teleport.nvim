@@ -61,11 +61,15 @@ local function clear_highlights()
     vim.api.nvim_buf_clear_namespace(0, Teleport.namespace, 0, -1)
 end
 
--- reset the state of the plugin
-Teleport.reset_state = function()
+local function reset_highlights()
     replacement_char_index = 1
     highlighted_positions = {}
     clear_highlights()
+end
+
+-- reset the state of the plugin
+Teleport.reset_state = function()
+    reset_highlights()
     restore_mappings()
 end
 
@@ -164,6 +168,7 @@ function Teleport.init(direction)
     local char = vim.fn.getchar()
     if type(char) == "number" then
         char = vim.fn.nr2char(char)
+        if 1 ~= replacement_char_index then reset_highlights() end
         highlight_visible_lines(char, direction)
     end
 end
