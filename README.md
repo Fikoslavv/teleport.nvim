@@ -57,4 +57,3 @@ This config will be applied automatically if setup is called with no config or i
 - Change highlights colors dynamically
 - Currently there are 55 possible highlights, meaning that jumping to a character that appears more than 55 times will not be possible unless you come closer to it.
   Will work on this to support infinite highlights
-- If there's only one occurence, we could jump straight to it
