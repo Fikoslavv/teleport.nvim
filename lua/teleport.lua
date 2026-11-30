@@ -71,28 +71,50 @@ end
 
 -- highlight and replace matching characters with random unique chars
 local function highlight_visible_lines(char, direction)
+    local is_forwards = direction == 'forwards'
+    local is_mirrored = not is_forwards and Teleport.config.modes.teleport_backwards == 'mirror'
+
     -- get the range of visible lines
     local current_line = vim.fn.line('.')
     local start_line = vim.fn.line("w0") - 1
     local end_line = vim.fn.line("w$") - 1
 
-    if direction == 'forwards' then
+    if is_forwards then
         start_line = current_line - 1
-    elseif direction == 'backwards' then
+    else
         end_line = current_line - 1
+        if is_mirrored then char = char:reverse() end
     end
 
     local lines = vim.api.nvim_buf_get_lines(0, start_line, end_line + 1, false)
-    for row, line in ipairs(lines) do
+    local lines_start = 1
+    local lines_end = #lines
+    local lines_step = 1
+
+    if is_mirrored then
+        lines_start = lines_end
+        lines_end = 1
+        lines_step = -1
+    end
+
+    for row = lines_start, lines_end, lines_step do
         if -1 ~= vim.fn.foldclosed(start_line + row - 1) then continue end
 
         local start_pos = 1
         while true do
+            local line = is_mirrored and lines[row]:reverse() or lines[row]
+
             local start_idx, end_idx = string.find(line, char, start_pos, true)
             if not start_idx then break end
 
             local replacement_char = get_replacement_character()
             if not replacement_char then return end
+
+            start_pos = end_idx + 1
+            if is_mirrored then
+                start_idx = line:len() - start_idx + 1
+                end_idx = line:len() - end_idx + 1
+            end
 
             -- apply highlight
             vim.api.nvim_buf_add_highlight(0, Teleport.namespace,
@@ -125,8 +147,6 @@ local function highlight_visible_lines(char, direction)
                 Teleport.jump_to_highlight(replacement_char)
                 Teleport.reset_state()
             end, {noremap = true, silent = true, buffer = 0})
-
-            start_pos = end_idx + 1
         end
     end
 end
@@ -186,6 +206,9 @@ Teleport.default_config = {
     labels = 'weasdzxcrfjklnvgb6yh7um12345890QWEASDZXCRFJKLNVGB6Y7UMH',
     colors = {
         highlights = { fg = '#000000', bg = '#FFD700', },
+    },
+    modes = {
+        teleport_backwards = 'default',
     },
 }
 

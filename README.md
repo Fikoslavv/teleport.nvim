@@ -37,6 +37,11 @@ This config will be applied automatically if setup is called with no config or i
     colors = {
         highlights = { fg = '#000000', bg = '#FFD700', },
     },
+    modes = {
+        -- 'default' assigns labels from the top to the current line
+        -- 'mirror' assigns labels from current line to the top line
+        teleport_backwards = 'default',
+    },
 }
 ```
 
