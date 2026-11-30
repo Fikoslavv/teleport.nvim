@@ -208,7 +208,7 @@ Teleport.default_config = {
         teleport_backwards = { key = 'T', mode = 'n', },
         reset = { key = 'qq', mode = 'n', },
     },
-    labels = 'weasdzxcrfjklnvgb6yh7um12345890QWEASDZXCRFJKLNVGB6Y7UMH',
+    labels = 'weasdzxcrfjklnvgbyhum12345890QWEASDZXCRFJKLNVGB6Y7UMH',
     colors = {
         highlights = { fg = '#000000', bg = '#FFD700', },
     },
