@@ -153,6 +153,11 @@ local function highlight_visible_lines(char, direction)
             end, {noremap = true, silent = true, buffer = 0})
         end
     end
+
+    if Teleport.config.modes.teleport_instantly_if_single and 1 == vim.tbl_count(highlighted_positions) then
+        Teleport.jump_to_highlight(Teleport.config.labels:sub(1, 1))
+        Teleport.reset_state()
+    end
 end
 
 -- jump to a specific highlighted position
@@ -265,6 +270,7 @@ Teleport.check_config = function(config)
     check_type(config.modes, 'modes', type(Teleport.default_config.modes), false)
 
     check_type(config.modes.teleport_backwards, 'modes.teleport_backwards', type(Teleport.default_config.modes.teleport_backwards), false)
+    check_type(config.modes.teleport_instantly_if_single, 'modes.teleport_instantly_if_single', type(Teleport.default_config.modes.teleport_instantly_if_single), false)
 end
 
 Teleport.default_config = {
@@ -279,6 +285,7 @@ Teleport.default_config = {
     },
     modes = {
         teleport_backwards = 'default',
+        teleport_instantly_if_single = true,
     },
 }
 
