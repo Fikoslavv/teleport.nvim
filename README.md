@@ -41,8 +41,10 @@ This config will be applied automatically if setup is called with no config or i
         -- 'default' assigns labels from the top to the current line
         -- 'mirror' assigns labels from current line to the top line
         teleport_backwards = 'default',
+        teleport_instantly_if_single = true,
     },
 }
+
 ```
 
 > [!CAUTION]
