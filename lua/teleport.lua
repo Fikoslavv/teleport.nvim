@@ -179,6 +179,7 @@ Teleport.namespace = vim.api.nvim_create_namespace("highlight_char_namespace")
 Teleport.setup = function(config)
     Teleport.config = vim.tbl_deep_extend('force', vim.deepcopy(Teleport.default_config), config or {})
     config = Teleport.config
+    Teleport.check_config(config)
 
     -- command to trigger the function
     vim.api.nvim_create_user_command("Teleport", function(args)
@@ -200,6 +201,70 @@ Teleport.setup = function(config)
                    {noremap = false, desc = 'Teleport.nvim: teleport forwards',})
     vim.keymap.set(config.keymap.teleport_backwards.mode, config.keymap.teleport_backwards.key, function() Teleport.init('backwards') end,
                    {noremap = true, desc = 'Teleport.nvim: teleport backwards',})
+end
+
+local function check_type(value, name, type_expected, is_nil_allowed)
+    local check_logic = function(value, type_expected)
+        local type_actual = type(value)
+
+        if type_actual == type(nil) and not is_nil_allowed then
+            return '"' .. name .. '" was nil while nil was not allowed!'
+        elseif type_actual == 'callable' and vim.is_callable(value) then
+            return '"' .. name .. '" was supposed to be callable!'
+        elseif type_actual ~= type_expected then
+            return '"' .. name .. '" was of type "' .. type_actual .. '" while "' .. type_expected .. '" was expected!'
+        else
+            return true
+        end
+    end
+
+    if type(type_expected) ~= 'table' then
+        local result = check_logic(value, type_expected)
+        if result ~= true then error(result, 4) end
+    else
+        local types = '{ '
+        local is_ok = true
+        for _, type_i in ipairs(type_expected) do
+            types = types .. '"' .. type_i .. '", '
+            is_ok = is_ok or true == check_logic(value, type_i)
+        end
+
+        if not is_ok then
+            error('"' .. name .. '" is of type "' .. type(value) .. '" while one of ' .. types .. '} was expected!', 4)
+        end
+    end
+end
+
+local function check_type_error(message, level)
+    error(message, level or 1)
+end
+
+Teleport.check_config = function(config)
+    check_type(config.keymap, 'keymap', type(Teleport.default_config.keymap), false)
+
+    check_type(config.keymap.teleport_forwards, 'keymap.teleport_forwards', type(Teleport.default_config.keymap.teleport_forwards), false)
+    check_type(config.keymap.teleport_forwards.key, 'keymap.teleport_forwards.key', type(Teleport.default_config.keymap.teleport_forwards.key), false)
+    check_type(config.keymap.teleport_forwards.mode, 'keymap.teleport_forwards.mode', { 'string', 'table' }, false)
+
+    check_type(config.keymap.teleport_backwards, 'keymap.teleport_backwards', type(Teleport.default_config.keymap.teleport_backwards), false)
+    check_type(config.keymap.teleport_backwards.key, 'keymap.teleport_backwards.key', type(Teleport.default_config.keymap.teleport_backwards.key), false)
+    check_type(config.keymap.teleport_backwards.mode, 'keymap.teleport_backwards.mode', { 'string', 'table' }, false)
+
+    check_type(config.keymap.reset, 'keymap.reset', type(Teleport.default_config.keymap.reset), false)
+    check_type(config.keymap.reset.key, 'keymap.reset.key', type(Teleport.default_config.keymap.reset.key), false)
+    check_type(config.keymap.reset.mode, 'keymap.reset.mode', { 'string', 'table' }, false)
+
+    check_type(config.labels, 'labels', type(Teleport.default_config.labels), false)
+
+    check_type(config.colors, 'colors', type(Teleport.default_config.colors), false)
+
+    check_type(config.colors.highlights, 'colors.highlights', type(Teleport.default_config.colors.highlights), false)
+    check_type(config.colors.highlights.fg, 'colors.highlights.fg', type(Teleport.default_config.colors.highlights.fg), false)
+    check_type(config.colors.highlights.bg, 'colors.highlights.bg', type(Teleport.default_config.colors.highlights.bg), false)
+
+    check_type(config.modes, 'modes', type(Teleport.default_config.modes), false)
+
+    check_type(config.modes.teleport_backwards, 'modes.teleport_backwards', type(Teleport.default_config.modes.teleport_backwards), false)
 end
 
 Teleport.default_config = {
