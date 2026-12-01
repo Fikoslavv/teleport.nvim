@@ -244,6 +244,19 @@ local function check_type_error(message, level)
     error(message, level or 1)
 end
 
+local function check_enum_string(value, name, values_possible)
+    local values_str = ''
+    for _, value_i in pairs(values_possible) do
+        if value == value_i then
+            return true
+        end
+
+        values_str = values_str .. value_i .. ', '
+    end
+
+    error('"' .. name .. '" is to "' .. value .. '" while only { ' .. values_str .. ' } were allowed!', 4)
+end
+
 Teleport.check_config = function(config)
     check_type(config.keymap, 'keymap', type(Teleport.default_config.keymap), false)
 
@@ -270,6 +283,7 @@ Teleport.check_config = function(config)
     check_type(config.modes, 'modes', type(Teleport.default_config.modes), false)
 
     check_type(config.modes.teleport_backwards, 'modes.teleport_backwards', type(Teleport.default_config.modes.teleport_backwards), false)
+    check_enum_string(config.modes.teleport_backwards, 'modes.teleport_backwards', { 'default', 'mirror' })
     check_type(config.modes.teleport_instantly_if_single, 'modes.teleport_instantly_if_single', type(Teleport.default_config.modes.teleport_instantly_if_single), false)
 end
 
