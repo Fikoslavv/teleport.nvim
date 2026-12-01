@@ -4,8 +4,9 @@ _Easily jump to any character_
 ![teleport_demo](https://github.com/user-attachments/assets/6294df45-c2b3-4490-8884-f1ac8c9abeb8)
 
 
-# TL;DR:
-By pressing `t` + `character`, all the matching characters from the cursor's position till the last visible line will be highlighted with a `teleport character`, meaning that pressing this new character will jump to that position.
+# TL;DR
+By default pressing `t` + `character` highlights all visible matching characters with a `teleport character` beginning from cursor's current line.
+Teleporting to a highlighted character is as easy as pressing the `teleport character`.
 
 Same applies for `T` (backwards).
 
@@ -13,18 +14,22 @@ Same applies for `T` (backwards).
 Lets say your cursor is here `_`, and you press `tc` to highlight all the `c` characters starting from this line. 
 You could then easily jump to any highlighted character by pressing the highlighted key.
 Same thing could be accomplished backwards by pressing `T{char}`.
-(pressing `qq` will turn the highlights off)
+
+> [!TIP]
+> Pressing `qq` (by default) will cancel teleportation and reset the highlights.
 
 # Usage:
 1. In this v0, you'll just need to install the plugin and then call the setup function.
 
 ```lua
-require("teleport"):setup()
+require("teleport").setup()
 ```
 
 # Config
 
-This config will be applied automatically if setup is called with no config or if partial config is supplied.
+The following table represents the default config of Teleport.nvim.
+The config is used if nothing is passed to the `setup` function.
+If a partial config is passed, the default config is used to fill the missing options.
 
 ```lua
 {
@@ -52,8 +57,8 @@ This config will be applied automatically if setup is called with no config or i
 
 ---
 
-# Whats next:
-- Support more than just normal modes in mappings
+# Whats next
+- Support teleport mappings in more modes than just normal
 - Change highlights colors dynamically
 - Currently there are 55 possible highlights, meaning that jumping to a character that appears more than 55 times will not be possible unless you come closer to it.
   Will work on this to support infinite highlights
