@@ -18,7 +18,7 @@ Same thing could be accomplished backwards by pressing `T{char}`.
 > [!TIP]
 > Pressing `qq` (by default) will cancel teleportation and reset the highlights.
 
-# Usage:
+# Usage
 1. In this v0, you'll just need to install the plugin and then call the setup function.
 
 ```lua
